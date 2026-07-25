@@ -1,0 +1,54 @@
+﻿@page "/ListadoAsistencia"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject CasoUsoListarAsistencias CasoUsoListarAsistencias
+@inject InicioDeSesion InicioDeSesion
+
+@if (lista==null || lista.Count == 0)
+{
+    <p>No hay evento cargado.</p>
+}
+else{
+    <tbody>
+        <h2>Listado de Presentes</h2>
+        @foreach(var per in lista){
+            <ul>
+                <li>@per.id</li>
+                <li>@per.apellido</li>
+                <li>@per.nombre</li>
+                <li>@per.dni</li>
+                <li>@per.email</li>
+                <li>@per.telefono</li>
+            </ul>
+        }
+    </tbody>
+}
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:300px;">
+    <h3>Cargar Evento</h3>
+    <input placeholder="Evento ID" @bind="id" style="margin-bottom:10px; width:100%;" />
+    <button @onclick="Aceptar" style="width:100%;">Aceptar</button>
+</div>
+@if(!string.IsNullOrEmpty(mensajeerror)){
+        <p style="color:red;">@mensajeerror</p>
+    }
+@code{
+    string? mensajeerror;
+    List<Persona> lista=new List<Persona>();
+    int id;
+
+    void Aceptar(){
+        try{
+        lista=CasoUsoListarAsistencias.Ejecutar(id);
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    protected override void OnInitialized(){
+        if( !InicioDeSesion.EstaLogeado){
+            Navigation.NavigateTo("/");
+        }
+    
+    }
+}

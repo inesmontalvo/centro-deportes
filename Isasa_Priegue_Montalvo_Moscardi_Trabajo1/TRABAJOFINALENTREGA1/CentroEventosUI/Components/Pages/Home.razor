@@ -1,0 +1,73 @@
+﻿@page "/"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject InicioDeSesion InicioDeSesion
+@inject IRepositorioUsuario repositorioUsuario
+@inject ValidadorUsuario ValidadorUsuario
+@inject InicioDeSesion InicioDeSesion
+@inject CasoUsoIniciarSesion casoUsoIniciarSesion
+
+
+<h1>Centro de Eventos</h1>
+
+<div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; width: 300px;">
+    <h3>Iniciar Sesión</h3>
+    <input @ref="input_01" placeholder="Email" @bind="U.email" style="margin-bottom: 10px; width:100%;"/><br>
+    <input placeholder="Contraseña" type="password" @bind="U.contraseña" style="margin-bottom: 10px; width:100%;"/><br>
+    <button @onclick="IniciarSesion" style="width:100%; margin-bottom: 10px;">Iniciar Sesión</button>
+</div>
+
+<div style="margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; width: 300px;">
+    <h3>Registrarse</h3>
+    <input @ref="input_02" placeholder="Email" @bind="U2.email" style="margin-bottom: 10px; width:100%;"/><br>
+    <input placeholder="Contraseña" type="password" @bind="U2.contraseña" style="margin-bottom: 10px; width:100%;"/><br>
+    <input placeholder="Nombre" @bind="U2.nombre" style="margin-bottom: 10px; width:100%;"/><br>
+    <input placeholder="Apellido" @bind="U2.apellido" style="margin-bottom: 10px; width:100%;"/><br>
+    <button @onclick="Registrarse" style="width:100%;">Registrarse</button>
+</div>
+
+    @if(!string.IsNullOrEmpty(mensajeerror)){
+        <p style="color:red;">@mensajeerror</p>
+    }
+@code{
+    ElementReference input_01;
+    ElementReference input_02;
+    Usuario U = new Usuario();
+    string? mensajeerror;
+    Usuario U2 = new Usuario();
+    void Registrarse(){
+        try{
+            bool ok=ValidadorUsuario.validarEmail(U2.email,repositorioUsuario);
+            if(ok){
+                if(U2.apellido != null && U2.contraseña != null && U2.email != null && U2.nombre != null){
+                Usuario aux= new Usuario(U2.nombre,U2.apellido,U2.email,U2.contraseña);
+                repositorioUsuario.agregarUsuario(aux);
+                InicioDeSesion.IniciarSesion(aux);
+                Console.WriteLine("OK VERDADERO");
+                }
+            }
+            else Console.WriteLine("OK FALSO");
+            input_02.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+        
+    }
+    void IniciarSesion(){
+        try{
+            var usuariologin=casoUsoIniciarSesion.Ejecutar(U.email,U.contraseña,ValidadorUsuario);
+            InicioDeSesion.IniciarSesion(U);
+            if(usuariologin==null){ 
+            Navigation.NavigateTo("/",true);
+            mensajeerror="";
+            input_01.FocusAsync();
+        }}
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+        
+    }
+
+}

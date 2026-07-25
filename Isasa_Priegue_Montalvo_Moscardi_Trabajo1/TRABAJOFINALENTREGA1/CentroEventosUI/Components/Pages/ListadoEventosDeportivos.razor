@@ -1,0 +1,128 @@
+﻿@page "/ListadoEventoDeportivo"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject CasoUsoListadoEventosDeportivo CasoUsoListadoEventosDeportivo
+@inject InicioDeSesion InicioDeSesion
+@inject CasoUsoAltaEvento CasoUsoAltaEvento
+@inject CasoUsoBajaEventoDeportivo casoUsoBajaEventoDeportivo
+@inject CasoUsoModificacionEventoDeportivo casoUsoModificacionEventoDeportivo
+@if (lista==null || lista.Count == 0)
+{
+    <p>No hay Eventos deportivos cargadas.</p>
+}
+else{ 
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>NOMBRE</th>
+            <th>RESPONSABLE ID</th>
+            <th>DESCRIPCION</th>
+            <th>FECHA DE INICIO</th>
+            <th>DURACION</th>
+            <th>CUPO MAXIMO</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var e in lista){
+            <tr>
+                <td>@e.id</td>
+                <td>@e.nombre</td>
+                <td>@e.responsableID</td>
+                <td>@e.descripcion</td>
+                <td>@e.FechaHoraInicio</td>
+                <td>@e.DuracionHoras</td>
+                <td>@e.cupomaximo</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Agregar Evento Deportivo</h3>
+    <input @ref="input_01"placeholder="Nombre" @bind="evento.nombre" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Responsable ID" @bind="evento.responsableID" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Cupos Máximos" @bind="evento.cupomaximo" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Descripción" @bind="evento.descripcion" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Duración (hs)" @bind="evento.DuracionHoras" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Fecha Inicio (yyyy-MM-dd HH:mm)" @bind="evento.FechaHoraInicio" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="agregar" style="width:100%;">Agregar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Eliminar Evento Deportivo</h3>
+    <input @ref="input_02"placeholder="ID" @bind="id" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="Eliminar" style="width:100%;">Eliminar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Modificar Evento Deportivo</h3>
+    <input @ref="input_03"placeholder="ID a Modificar" @bind="id2" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Nombre" @bind="evento2.nombre" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Responsable ID" @bind="evento2.responsableID" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Cupos Máximos" @bind="evento2.cupomaximo" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Descripción" @bind="evento2.descripcion" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Duración (hs)" @bind="evento2.DuracionHoras" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Fecha Inicio (yyyy-MM-dd HH:mm)" @bind="evento2.FechaHoraInicio" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="Modificar" style="width:100%;">Modificar</button>
+</div>
+
+
+@if(!string.IsNullOrEmpty(mensajeerror)){
+        <p style="color:red;">@mensajeerror</p>
+    }
+@code{
+    //string? email2;
+    string? mensajeerror;
+    int id2;
+    int id;
+    EventoDeportivo evento2=new EventoDeportivo();
+    EventoDeportivo evento = new EventoDeportivo();
+    ElementReference input_01;
+    ElementReference input_02;
+    ElementReference input_03;
+    List<EventoDeportivo> lista=new List<EventoDeportivo>();
+    
+
+    private void agregar(){
+        try{
+        EventoDeportivo eventoDeportivo=new EventoDeportivo(evento.nombre,evento.descripcion,evento.FechaHoraInicio,evento.DuracionHoras,evento.cupomaximo,evento.responsableID);
+        CasoUsoAltaEvento.Ejecutar(eventoDeportivo,InicioDeSesion.UsuarioActual);
+        lista= CasoUsoListadoEventosDeportivo.Ejectuar();
+        input_01.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void Eliminar(){
+        try{
+        casoUsoBajaEventoDeportivo.Ejecutar(id,InicioDeSesion.UsuarioActual);
+        lista= CasoUsoListadoEventosDeportivo.Ejectuar();
+        input_02.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void Modificar(){
+        try{
+        EventoDeportivo eventoDeportivo=new EventoDeportivo(id2,evento2.nombre,evento2.descripcion,evento2.FechaHoraInicio,evento2.DuracionHoras,evento2.cupomaximo,evento2.responsableID);
+        casoUsoModificacionEventoDeportivo.Ejecutar(eventoDeportivo,id2,InicioDeSesion.UsuarioActual);
+        lista= CasoUsoListadoEventosDeportivo.Ejectuar();
+        input_03.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    protected override void OnInitialized(){
+        bool usuario=InicioDeSesion.EstaLogeado;
+        if(!usuario){
+            Navigation.NavigateTo("/");
+        }
+        lista= CasoUsoListadoEventosDeportivo.Ejectuar();
+    }
+}

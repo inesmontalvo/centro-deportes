@@ -1,0 +1,51 @@
+﻿@page "/ListadoEventoConCupoDisponible"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject ListarEventoConCupoDisponibleUseCase ListarEventoConCupoDisponibleUseCase
+@inject InicioDeSesion InicioDeSesion
+
+@if (lista==null || lista.Count == 0)
+{
+    <p>No hay eventos con cupos disponibles.</p>
+}
+else{
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>NOMBRE</th>
+            <th>DESCRIPCION</th>
+            <th>cupos MAXIMOS</th>
+            <th>DURACION</th>
+            <th>FECHA DEL INICIO</th>
+            <th>ID DEL RESPONSABLE</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var e in lista){
+            <tr>
+                <td>@e.id</td>
+                <td>@e.nombre</td>
+                <td>@e.descripcion</td>
+                <td>@e.cupomaximo</td>
+                <td>@e.DuracionHoras</td>
+                <td>@e.FechaHoraInicio</td>
+                <td>@e.responsableID</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+
+@code{
+    List<EventoDeportivo> lista=new List<EventoDeportivo>();
+    protected override void OnInitialized(){
+        bool ok=InicioDeSesion.EstaLogeado;
+        if(!ok){
+            Navigation.NavigateTo("/");
+        }
+        lista= ListarEventoConCupoDisponibleUseCase.Ejecutar();
+    }
+}
+

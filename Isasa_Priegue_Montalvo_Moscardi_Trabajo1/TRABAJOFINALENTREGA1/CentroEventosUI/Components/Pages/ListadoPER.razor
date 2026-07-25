@@ -1,0 +1,132 @@
+﻿@page "/ListadoPersona"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject CasoUsoListadoPersonas CasoUsoListadoPersonas
+@inject InicioDeSesion InicioDeSesion
+@inject CasoUsoAltaPersona CasoUsoAltaPersona
+@inject CasoUsoBajaPersona CasoUsoBajaPersona
+@inject CasoUsoModificarPersona CasoUsoModificarPersona
+@if (lista==null || lista.Count == 0)
+{
+    <p>No hay personas cargadas.</p>
+}
+else{
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>APELLIDO</th>
+            <th>NOMBRE</th>
+            <th>DNI</th>
+            <th>EMAIL</th>
+            <th>TELEFONO</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var per in lista){
+            <tr>
+                <td>@per.id</td>
+                <td>@per.apellido</td>
+                <td>@per.nombre</td>
+                <td>@per.dni</td>
+                <td>@per.email</td>
+                <td>@per.telefono</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Modificar Persona</h3>
+    <input @ref="input_01"placeholder="ID de la persona" @bind="id1" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="DNI" @bind="dni1" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Nombre" @bind="nombre1" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Apellido" @bind="apellido1" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Email" @bind="email1" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Teléfono" @bind="telefono1" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="Modificar" style="width:100%;">Editar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Eliminar Persona</h3>
+    <input @ref="input_02"placeholder="ID de la persona" @bind="id2" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="Eliminar" style="width:100%;">Eliminar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Agregar Persona</h3>
+    <input @ref="input_03" placeholder="DNI" @bind="dni" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Nombre" @bind="nombre" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Apellido" @bind="apellido" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Email" @bind="email" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_03"placeholder="Teléfono" @bind="telefono" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="agregar" style="width:100%;">Agregar</button>
+</div>
+
+@if(!string.IsNullOrEmpty(mensajeerror)){
+        <p style="color:red;">@mensajeerror</p>
+    }
+@code{
+    string? mensajeerror;
+    ElementReference input_01;
+    ElementReference input_02;
+    ElementReference input_03;
+    int id1;    
+    string? nombre1;
+    string? apellido1;
+    string? telefono1;
+    int dni1;
+    string? email1;
+    int id2;
+    string? nombre;
+    string? apellido;
+    string? telefono;
+    int dni;
+    string? email;
+
+
+
+    private void Eliminar(){
+        try{
+        CasoUsoBajaPersona.Ejecutar(id2,InicioDeSesion.UsuarioActual);
+        lista=CasoUsoListadoPersonas.Ejecutar();
+        input_02.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void Modificar(){
+        try{
+        Persona persona=new Persona(id1,dni1,nombre1,apellido1,email1,telefono1);
+        CasoUsoModificarPersona.Ejecutar(persona,id1,InicioDeSesion.UsuarioActual);
+        lista=CasoUsoListadoPersonas.Ejecutar();
+        input_01.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void agregar(){
+        try{
+        Persona persona=new Persona(0,dni,nombre,apellido,email,telefono);
+        CasoUsoAltaPersona.Ejecutar(persona,InicioDeSesion.UsuarioActual);
+        lista=CasoUsoListadoPersonas.Ejecutar();
+        input_03.FocusAsync();
+
+        }
+        catch(Exception e){
+                mensajeerror=e.Message;
+            
+        }
+    }
+    List<Persona> lista=new List<Persona>();
+    protected override void OnInitialized(){
+        bool usuario=InicioDeSesion.EstaLogeado;
+        if(!usuario){
+            Navigation.NavigateTo("/");
+        }
+        lista= CasoUsoListadoPersonas.Ejecutar();
+    }
+}

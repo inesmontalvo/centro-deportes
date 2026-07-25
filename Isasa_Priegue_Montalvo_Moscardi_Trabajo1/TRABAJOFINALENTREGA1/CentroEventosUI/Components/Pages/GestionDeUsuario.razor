@@ -1,0 +1,134 @@
+﻿@page "/Gestion"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject CasoUsoListadoReservas CasoUsoListadoReservas
+@inject CasoAltaReserva CasoAltaReserva
+@inject CasoUsoBajaReserva CasoUsoBajaReserva
+@inject CasoUsoModificacionReserva CasoUsoModificacionReserva
+@inject Usuario Usuario
+@inject InicioDeSesion InicioDeSesion
+@inject CasoUsoDarPermiso casoUsoDarPermiso
+@inject CasoUsoModificarUsuario casoUsoModificarUsuario
+@inject CasoUsoEliminarUsuario CasoUsoEliminarUsuario
+@inject CasoUsoEliminarPermiso CasoUsoEliminarPermiso
+@inject CasoUsoListarUsuarios CasoUsoListarUsuarios
+@inject IServicioAutorizacion IServicioAutorizacion
+@if (lista==null || lista.Count == 0)
+{
+    <p>No hay lista de usuarios</p>
+}
+else{
+    <tbody>
+        <h2>Listado de usuarios</h2>
+        @foreach(var usua in lista){
+            <ul>
+                <li>@usua.apellido</li>
+                <li>@usua.contraseña</li>
+                <li>@usua.email</li>
+                <li>@usua.nombre</li>
+            </ul>
+        }
+    </tbody>
+}
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Agregar Permiso</h3>
+    <input @ref="input_01"placeholder="Usuario Email" @bind="email" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Permiso (enum valor)" @bind="permiso" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="agregarPermiso" style="width:100%;">Agregar Permiso</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Modificar Usuario</h3>
+    <input @ref="input_02"placeholder="Apellido" @bind="usuario1.apellido" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_02"placeholder="Contraseña" @bind="usuario1.contraseña" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_02"placeholder="Nombre" @bind="usuario1.nombre" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_02"placeholder="Email" @bind="usuario1.email" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="modificar" style="width:100%;">Modificar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Eliminar Usuario</h3>
+    <input @ref="input_03"placeholder="Email a eliminar" @bind="email2" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="Eliminar" style="width:100%;">Eliminar Usuario</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Eliminar Permiso</h3>
+    <input @ref="input_04"placeholder="Permiso (enum valor)" @bind="permiso2" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_04"placeholder="Email" @bind="email3" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="EliminarPermiso" style="width:100%;">Eliminar Permiso</button>
+</div>
+
+<div style="margin-top:20px;">
+    <button @onclick="Listar" style="width:200px;">Listar Usuarios</button>
+</div>
+
+@if(!string.IsNullOrEmpty(mensajeerror)){
+        <p style="color:red;">@mensajeerror</p>
+    }
+@code{
+    string? email2;
+    string? email3;
+    EnumerativoPermiso permiso2;
+    ElementReference input_04;
+    string? mensajeerror;
+    Usuario usuario1=new Usuario();
+    List<Usuario> lista=new List<Usuario>();
+    ElementReference input_01;
+    ElementReference input_02;
+    ElementReference input_03;
+    string? email;
+    EnumerativoPermiso permiso;
+    private void Listar(){
+        try{
+        if(InicioDeSesion.UsuarioActual != null && InicioDeSesion.UsuarioActual.listaPermisos != null)
+            lista=CasoUsoListarUsuarios.Ejecutar(InicioDeSesion.UsuarioActual.email,InicioDeSesion.UsuarioActual.listaPermisos);
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void EliminarPermiso(){
+        try{
+            CasoUsoEliminarPermiso.Ejecutar(email3,permiso2, InicioDeSesion.UsuarioActual);
+            input_04.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+        private void Eliminar(){
+        try{
+            CasoUsoEliminarUsuario.Ejecutar(email2,InicioDeSesion.UsuarioActual);
+            input_03.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    protected override void OnInitialized(){
+        bool usuario=InicioDeSesion.EstaLogeado;
+        if(!usuario){
+            Navigation.NavigateTo("/");
+        }
+    }
+    void agregarPermiso(){
+        try{
+        casoUsoDarPermiso.darPermiso(email, permiso);
+        input_01.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    void modificar(){
+        try{
+        casoUsoModificarUsuario.modificarUsuario(usuario1.email,usuario1,InicioDeSesion.UsuarioActual);
+        input_02.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+}

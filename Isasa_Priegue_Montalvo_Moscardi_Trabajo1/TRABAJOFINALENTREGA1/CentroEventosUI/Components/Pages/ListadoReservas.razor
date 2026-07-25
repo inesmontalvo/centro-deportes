@@ -1,0 +1,121 @@
+﻿@page "/ListadoReservas"
+
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
+@inject CasoUsoListadoReservas CasoUsoListadoReservas
+@inject CasoAltaReserva CasoAltaReserva
+@inject CasoUsoBajaReserva CasoUsoBajaReserva
+@inject CasoUsoModificacionReserva CasoUsoModificacionReserva
+@inject Usuario Usuario
+@inject InicioDeSesion InicioDeSesion
+@if (lista == null || lista.Count == 0)
+{
+    <p>No hay reservas cargadas.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>PERSONA ID</th>
+                <th>EVENTO ID</th>
+                <th>FECHA</th>
+                <th>ESTADO</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in lista)
+            {
+                <tr>
+                    <td>@r.id</td>
+                    <td>@r.PersonaID</td>
+                    <td>@r.EventoDeportivoID</td>
+                    <td>@r.FechaAltaReserva</td>
+                    <td>@r.EstadoAsistencia</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Agregar Reserva</h3>
+    <input @ref="input_01"placeholder="Persona ID" @bind="re.PersonaID" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Fecha (yyyy-MM-dd HH:mm)" @bind="re.FechaAltaReserva" style="margin-bottom:5px; width:100%;" />
+    <input @ref="input_01"placeholder="Evento ID" type="number" @bind="re.EventoDeportivoID" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="agregar" style="width:100%;">Agregar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Eliminar Reserva</h3>
+    <input @ref="input_02"placeholder="ID a eliminar" type="number" @bind="id" style="margin-bottom:5px; width:100%;" />
+    <button @onclick="eliminar" style="width:100%;">Eliminar</button>
+</div>
+
+<div style="margin-top:20px; padding:10px; border:1px solid #ccc; border-radius:8px; width:350px;">
+    <h3>Modificar Estado Reserva</h3>
+    <input @ref="input_03"placeholder="ID a modificar" type="number" @bind="id" style="margin-bottom:5px; width:100%;" />
+    <select @ref="input_03"@bind="EstadoAsistencia" style="margin-bottom:5px; width:100%;">
+        @foreach (var estado in Enum.GetValues(typeof(EstadoEnum)))
+        {
+            <option value="@estado">@estado</option>
+        }
+    </select>
+    <button @onclick="Modificar" style="width:100%;">Modificar</button>
+</div>
+
+@if(!string.IsNullOrEmpty(mensajeerror)){
+        <p style="color:red;">@mensajeerror</p>
+    }
+@code{
+    string? mensajeerror;
+    EstadoEnum EstadoAsistencia;
+    int id;
+    List<Reserva> lista=new List<Reserva>();
+    ElementReference input_01;
+    ElementReference input_02;
+    ElementReference input_03;
+    Reserva re=new Reserva();
+    protected override void OnInitialized(){
+        bool usuario=InicioDeSesion.EstaLogeado;
+        if(!usuario){
+            Navigation.NavigateTo("/");
+        }
+        lista= CasoUsoListadoReservas.Ejecutar();
+    }
+    void agregar(){
+        try{
+        re.EstadoAsistencia = EstadoEnum.Pendiente;
+        CasoAltaReserva.Ejecutar(re,InicioDeSesion.UsuarioActual);
+        lista= CasoUsoListadoReservas.Ejecutar();
+        input_01.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void eliminar(){
+        try{
+        CasoUsoBajaReserva.Ejecutar(id,InicioDeSesion.UsuarioActual);
+        lista= CasoUsoListadoReservas.Ejecutar();
+        input_02.FocusAsync();
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+    private void Modificar(){
+        try{
+        Reserva reserva=new Reserva(id);
+        CasoUsoModificacionReserva.Ejecutar(reserva,EstadoAsistencia,InicioDeSesion.UsuarioActual);
+        lista= CasoUsoListadoReservas.Ejecutar();
+        input_03.FocusAsync();
+
+        }
+        catch(Exception e){
+            mensajeerror=e.Message;
+        }
+    }
+}
+
